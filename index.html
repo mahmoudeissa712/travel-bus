@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة رحلتك - حجز الرحلات الداخلية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { cairo: ['Cairo', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style> body { font-family: 'Cairo', sans-serif; } </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between">
+
+    <header class="bg-white shadow-sm border-b border-slate-100 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-brand-600 text-white p-3 rounded-2xl shadow-lg shadow-brand-500/20">
+                    <i class="fa-solid fa-bus-simple text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-black text-slate-900 tracking-tight">رحلتك</h1>
+                    <p class="text-xs text-brand-600 font-bold">رحلات يومية منتظمة من القاهرة</p>
+                </div>
+            </div>
+            <button class="bg-slate-900 text-white px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-slate-800 transition-all shadow-md">
+                <i class="fa-solid fa-phone-volume ml-2"></i> الدعم الفني
+            </button>
+        </div>
+    </header>
+
+    <!-- Hero & Search Form -->
+    <section class="relative bg-gradient-to-b from-brand-900 via-brand-700 to-slate-900 text-white pt-12 pb-24 px-4">
+        <div class="max-w-4xl mx-auto text-center space-y-3">
+            <span class="bg-amber-400 text-slate-900 text-xs font-black px-4 py-1.5 rounded-full shadow-lg">
+                🔥 احجز "ذهاب وعودة" واحصل على خصم 15% فوري!
+            </span>
+            <h2 class="text-3xl md:text-5xl font-black leading-tight">جدول رحلات فرع القاهرة للمحافظات السياحية</h2>
+            <p class="text-slate-200 text-xs md:text-sm max-w-2xl mx-auto">رحلات يومية متكررة من القاهرة إلى (شرم الشيخ، الغردقة، الساحل الشمالي، الجونة، الأقصر، أسوان).</p>
+        </div>
+
+        <!-- Search Box -->
+        <div class="max-w-4xl mx-auto mt-8 bg-white text-slate-800 p-6 md:p-8 rounded-3xl shadow-2xl border border-slate-100">
+            <div class="flex items-center gap-6 mb-6 pb-4 border-b border-slate-100 font-bold text-sm">
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" name="tripType" value="oneWay" checked onchange="toggleReturnType()" class="accent-brand-600 w-4 h-4">
+                    <span>ذهاب فقط</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" name="tripType" value="roundTrip" onchange="toggleReturnType()" class="accent-brand-600 w-4 h-4">
+                    <span class="text-brand-600 font-extrabold">ذهاب وعودة (خصم 15%) 🏷️</span>
+                </label>
+            </div>
+
+            <form id="searchForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-xs font-bold text-slate-500"><i class="fa-solid fa-building text-brand-600 ml-1"></i> فرع المغادرة</label>
+                    <select id="fromBranch" disabled class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-3 text-sm font-bold text-slate-700 cursor-not-allowed">
+                        <option value="القاهرة">القاهرة</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-xs font-bold text-slate-500"><i class="fa-solid fa-location-dot text-brand-600 ml-1"></i> الوجهة</label>
+                    <select id="toDestination" onchange="filterData()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-sm font-bold focus:ring-2 focus:ring-brand-500">
+                        <option value="all">جميع الرحلات</option>
+                        <option value="شرم الشيخ">شرم الشيخ</option>
+                        <option value="الغردقة">الغردقة</option>
+                        <option value="الساحل الشمالي">الساحل الشمالي</option>
+                        <option value="الجونة">الجونة</option>
+                        <option value="الأقصر">الأقصر</option>
+                        <option value="أسوان">أسوان</option>
+                    </select>
+                </div>
+
+                <div id="returnTimeContainer" class="flex flex-col gap-1.5 opacity-50 pointer-events-none transition-all">
+                    <label class="text-xs font-bold text-slate-500"><i class="fa-solid fa-rotate-left text-brand-600 ml-1"></i>العودة </label>
+                    <select id="returnBranch" disabled class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-3 text-sm font-bold text-slate-700 cursor-not-allowed">
+                        <option value="القاهرة">القاهرة</option>
+                    </select>
+                </div>
+
+                <div class="flex items-end">
+                    <button type="submit" class="w-full bg-brand-600 text-white font-bold py-3 px-6 rounded-xl hover:bg-brand-700 transition-colors flex items-center justify-center gap-2 shadow-lg shadow-brand-600/30">
+                        <i class="fa-solid fa-magnifying-glass"></i> بحث
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">
+        <div class="flex items-center justify-between mb-8 pb-4 border-b border-slate-200">
+            <div>
+                <h3 class="text-2xl font-bold text-slate-900">جدول الرحلات المتاحة</h3>
+                <p class="text-sm text-slate-500 mt-1" id="resultsCount">جاري تحميل الرحلات...</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-bold bg-slate-200 p-1.5 rounded-xl">
+                <button id="sortDefaultBtn" onclick="sortTrips('default')" class="bg-white px-4 py-2 rounded-lg shadow-sm text-slate-800">الأحدث</button>
+                <button id="sortPriceBtn" onclick="sortTrips('price')" class="text-slate-600 hover:text-slate-900 px-4 py-2 rounded-lg">الأقل سعراً</button>
+            </div>
+        </div>
+
+        <div id="tripsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+
+        <div id="noResults" class="hidden text-center py-16 bg-white rounded-3xl border border-dashed border-slate-300 p-8 max-w-2xl mx-auto">
+            <div class="w-20 h-20 bg-amber-50 text-amber-500 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
+                <i class="fa-solid fa-bus"></i>
+            </div>
+            <h4 class="text-xl font-bold text-slate-800 mb-2">
+                عفواً لا يوجد رحلات في الوقت الحالي من فضلك قم باختيار موعد آخر
+            </h4>
+            <p class="text-brand-600 font-bold text-base mt-6 pt-4 border-t border-slate-100">
+                مع تحيات إدارة رحلتك ونتمنى لكم رحلة سعيدة ❤️
+            </p>
+            <button onclick="resetFilters()" class="mt-6 bg-slate-900 text-white font-bold text-sm px-6 py-2.5 rounded-xl hover:bg-slate-800">
+                إعادة عرض جميع الرحلات
+            </button>
+        </div>
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-8 border-t border-slate-800 text-center text-xs">
+        <p>© 2026 منصة رحلتك - جميع الحقوق محفوظة.</p>
+        <p class="text-slate-500 mt-1">مع تحيات إدارة رحلتك ونتمنى لكم رحلة سعيدة ❤️</p>
+    </footer>
+
+    <div id="bookingModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 md:p-8 max-w-md w-full shadow-2xl relative">
+            <button onclick="closeModal()" class="absolute top-4 left-4 text-slate-400 hover:text-slate-600 text-lg">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="text-center space-y-3">
+                <div class="w-16 h-16 bg-brand-100 text-brand-600 rounded-full flex items-center justify-center mx-auto text-2xl">
+                    <i class="fa-solid fa-ticket"></i>
+                </div>
+                <h3 class="text-xl font-black text-slate-900">تأكيد حجز التذكرة</h3>
+                <div id="modalTripDetails" class="text-xs text-slate-600 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200 text-right space-y-2"></div>
+                <button onclick="closeModal()" class="w-full bg-brand-600 text-white font-bold py-3 rounded-xl hover:bg-brand-700 transition-colors">
+                    تأكيد الحجز الآن
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const busImages = {
+            superjet: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&q=80&w=800", 
+            vip: "https://images.unsplash.com/photo-1570125909232-eb263c188f7e?auto=format&fit=crop&q=80&w=800",      
+            royal: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&q=80&w=800",    
+            sleeper: "https://images.unsplash.com/photo-1570125909232-eb263c188f7e?auto=format&fit=crop&q=80&w=800",  
+            express: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&q=80&w=800"
+        };
+
+        const tripsData = [
+          
+            { id: 101, fromBranch: "القاهرة", toDestination: "الساحل الشمالي", time: "06:00 صباحاً", busType: "سوبر جيت سريع", driver: "كابتن/ أحمد سعد", price: 320, duration: "2.5 ساعة", image: "photo/19_2023-638385146731532235-153.jpg", features: ["تكييف مركزى", "واي فاي 5G", "مقاعد مريحة", "منفذ USB"] },
+            { id: 102, fromBranch: "القاهرة", toDestination: "الساحل الشمالي", time: "08:30 صباحاً", busType: "VIP رويال", driver: "كابتن/ سامح جودة", price: 350, duration: "2.5 ساعة", image: "photo/999273.jpg", features: ["مقاعد جلد", "شواحن سريعة", "تكييف ممتاز", "واي فاي"] },
+            { id: 103, fromBranch: "القاهرة", toDestination: "الساحل الشمالي", time: "10:00 صباحاً", busType: "سوبر جيت سريع", driver: "كابتن/ عادل حمودة", price: 330, duration: "2.5 ساعة", image: busImages.superjet, features: ["تكييف", "مقاعد مريحة", "إذاعة داخلية"] },
+            { id: 104, fromBranch: "القاهرة", toDestination: "الساحل الشمالي", time: "02:00 ظهراً", busType: "سوبر جيت سريع", driver: "كابتن/ مصطفى مراد", price: 340, duration: "2.5 ساعة", image: "photo/OIP (1).webp", features: ["تكييف", "USB", "واي فاي"] },
+            { id: 105, fromBranch: "القاهرة", toDestination: "الساحل الشمالي", time: "04:30 عصراً", busType: "رويال فاخر", driver: "كابتن/ علاء فاروق", price: 360, duration: "2.5 ساعة", image: "photo/OIP.webp", features: ["تكييف", "خدمة ضيافة", "شواحن USB"] },
+            { id: 106, fromBranch: "القاهرة", toDestination: "الساحل الشمالي", time: "06:00 مساءً", busType: "سوبر جيت سريع", driver: "كابتن/ إيهاب طاهر", price: 330, duration: "2.5 ساعة", image: "photo/تاجير-اتوبيسات-سياحية-1080x540.webp", features: ["تكييف", "شاحن USB"] },
+            { id: 107, fromBranch: "القاهرة", toDestination: "الساحل الشمالي", time: "11:30 مساءً", busType: "سوبر جيت سريع", driver: "كابتن/ مدحت عبد السلام", price: 350, duration: "2.5 ساعة", image: busImages.superjet, features: ["تكييف", "إضاءة خافتة للنوم"] },
+
+         
+            { id: 108, fromBranch: "القاهرة", toDestination: "شرم الشيخ", time: "06:00 صباحاً", busType: "VIP رويال", driver: "كابتن/ إبراهيم فتحي", price: 460, duration: "6 ساعات", image: busImages.vip, features: ["شاشة ترفيه خاصة", "مشروبات وجبات خفيفة", "مقاعد مساج جلد", "واي فاي"] },
+            { id: 109, fromBranch: "القاهرة", toDestination: "شرم الشيخ", time: "08:00 صباحاً", busType: "رويال فاخر", driver: "كابتن/ يوسف الحسيني", price: 470, duration: "6 ساعات", image:"photo/OIP.webp", features: ["تكييف ممتاز", "شاشة LCD", "خدمة ضيافة"] },
+            { id: 110, fromBranch: "القاهرة", toDestination: "شرم الشيخ", time: "10:00 صباحاً", busType: "VIP رويال", driver: "كابتن/ خالد يوسف", price: 480, duration: "6 ساعات", image: "photo/OIP (1).webp", features: ["شاشة سينما خاصة", "مقاعد مساج", "مشروبات بوفيه"] },
+            { id: 111, fromBranch: "القاهرة", toDestination: "شرم الشيخ", time: "02:00 ظهراً", busType: "VIP رويال", driver: "كابتن/ عمر سليمان", price: 470, duration: "6 ساعات", image: "photo/تاجير-اتوبيسات-سياحية-1080x540.webp", features: ["شاشة خاصة", "مقاعد رحبة", "مشروبات"] },
+            { id: 112, fromBranch: "القاهرة", toDestination: "شرم الشيخ", time: "04:00 عصراً", busType: "إكسبريس كلاس", driver: "كابتن/ ماهر السيد", price: 450, duration: "6 ساعات", image: busImages.express, features: ["واي فاي 5G", "مقاعد مريحة", "تكييف"] },
+            { id: 113, fromBranch: "القاهرة", toDestination: "شرم الشيخ", time: "06:00 مساءً", busType: "VIP رويال", driver: "كابتن/ سامح عبد العزيز", price: 470, duration: "6 ساعات", image: "photo/19_2023-638385146731532235-153.jpg", features: ["تكييف", "USB", "شاشة لمس خاصة"] },
+            { id: 114, fromBranch: "القاهرة", toDestination: "شرم الشيخ", time: "11:30 مساءً", busType: "VIP رويال", driver: "كابتن/ طارق العبد", price: 480, duration: "6 ساعات", image: "photo/999273.jpg", features: ["بطانية ووسادة", "شاشة خاصة", "واي فاي"] },
+
+           
+            { id: 115, fromBranch: "القاهرة", toDestination: "الغردقة", time: "06:00 صباحاً", busType: "رويال فاخر", driver: "كابتن/ حسن الباشا", price: 420, duration: "5 ساعات", image: busImages.royal, features: ["تكييف", "شاحن لكل مقعد", "خدمة ضيافة", "ستائر عازلة"] },
+            { id: 116, fromBranch: "القاهرة", toDestination: "الغردقة", time: "08:00 صباحاً", busType: "VIP فاخر", driver: "كابتن/ هشام فؤاد", price: 440, duration: "5 ساعات", image: busImages.vip, features: ["شاشة لمس", "وجبة خفيفة", "واي فاي"] },
+            { id: 117, fromBranch: "القاهرة", toDestination: "الغردقة", time: "10:00 صباحاً", busType: "رويال فاخر", driver: "كابتن/ شريف سلامة", price: 430, duration: "5 ساعات", image: "photo/999273.jpg", features: ["مشروبات مجانية", "واي فاي", "تكييف ممتاز"] },
+            { id: 118, fromBranch: "القاهرة", toDestination: "الغردقة", time: "02:00 ظهراً", busType: "رويال فاخر", driver: "كابتن/ وائل سامي", price: 435, duration: "5 ساعات", image: "photo/OIP.webp", features: ["تكييف", "وجبة خفيفة", "شواحن"] },
+            { id: 119, fromBranch: "القاهرة", toDestination: "الغردقة", time: "04:30 عصراً", busType: "سوبر جيت سريع", driver: "كابتن/ محسن طلبة", price: 410, duration: "5 ساعات", image: "photo/19_2023-638385146731532235-153.jpg", features: ["تكييف", "USB", "مقاعد مريحة"] },
+            { id: 120, fromBranch: "القاهرة", toDestination: "الغردقة", time: "06:00 مساءً", busType: "رويال فاخر", driver: "كابتن/ أسامة نبيل", price: 430, duration: "5 ساعات", image: "photo/تاجير-اتوبيسات-سياحية-1080x540.webp", features: ["مشروب ساخن", "تكييف", "مقاعد جلد"] },
+            { id: 121, fromBranch: "القاهرة", toDestination: "الغردقة", time: "11:30 مساءً", busType: "رويال فاخر", driver: "كابتن/ ياسر القاضي", price: 440, duration: "5 ساعات", image: "photo/OIP (1).webp", features: ["تكييف", "مشروب ساخن", "وسادة نوم"] },
+
+          
+            { id: 122, fromBranch: "القاهرة", toDestination: "الجونة", time: "06:00 صباحاً", busType: "VIP فاخر", driver: "كابتن/ كريم عبد الله", price: 470, duration: "5.5 ساعة", image:"photo/تاجير-اتوبيسات-سياحية-1080x540.webp", features: ["واي فاي مجاني", "شاشة عرض", "مشروبات ساخنة", "مساحة أرجل واسعة"] },
+            { id: 123, fromBranch: "القاهرة", toDestination: "الجونة", time: "08:15 صباحاً", busType: "رويال فاخر", driver: "كابتن/ حسام زكي", price: 480, duration: "5.5 ساعة", image: "photo/OIP (1).webp", features: ["تكييف", "قهوة مجانية", "مقاعد جلد"] },
+            { id: 124, fromBranch: "القاهرة", toDestination: "الجونة", time: "10:00 صباحاً", busType: "VIP فاخر", driver: "كابتن/ محمود الفار", price: 480, duration: "5.5 ساعة", image: busImages.vip, features: ["تكييف", "شاحن USB", "وجبة خفيفة", "مشروبات"] },
+            { id: 125, fromBranch: "القاهرة", toDestination: "الجونة", time: "02:00 ظهراً", busType: "VIP فاخر", driver: "كابتن/ أسامة حسن", price: 485, duration: "5.5 ساعة", image: "photo/999273.jpg", features: ["واي فاي فائقة السرعة", "مقاعد مساج", "قهوة مجانية"] },
+            { id: 126, fromBranch: "القاهرة", toDestination: "الجونة", time: "05:00 مساءً", busType: "إكسبريس كلاس", driver: "كابتن/ وليد توفيق", price: 460, duration: "5.5 ساعة", image: "photo/OIP.webp", features: ["تكييف", "شاحن USB", "واي فاي"] },
+            { id: 127, fromBranch: "القاهرة", toDestination: "الجونة", time: "06:00 مساءً", busType: "VIP فاخر", driver: "كابتن/ شريف عادل", price: 480, duration: "5.5 ساعة", image: busImages.royal, features: ["شاشة خاصة", "وجبة خفيفة", "واي فاي"] },
+            { id: 128, fromBranch: "القاهرة", toDestination: "الجونة", time: "11:30 مساءً", busType: "VIP فاخر", driver: "كابتن/ صلاح جابر", price: 490, duration: "5.5 ساعة", image: "photo/19_2023-638385146731532235-153.jpg", features: ["بطانية مريحة", "شاحن لكل seat", "واي فاي"] },
+
+           
+            { id: 129, fromBranch: "القاهرة", toDestination: "الأقصر", time: "06:00 صباحاً", busType: "إكسبريس كلاس", driver: "كابتن/ محمود الشريف", price: 650, duration: "9 ساعات", image: "photo/19_2023-638385146731532235-153.jpg", features: ["تكييف", "مقاعد قابلة للإمالة", "شواحن هواتف"] },
+            { id: 130, fromBranch: "القاهرة", toDestination: "الأقصر", time: "08:00 صباحاً", busType: "سليبر نوم VIP", driver: "كابتن/ حامد رزق", price: 710, duration: "9 ساعات", image: busImages.sleeper, features: ["كبينة سرير", "وجبة ساخنة", "تلفزيون"] },
+            { id: 131, fromBranch: "القاهرة", toDestination: "الأقصر", time: "10:00 صباحاً", busType: "إكسبريس كلاس", driver: "كابتن/ عصام الدالي", price: 660, duration: "9 ساعات", image: busImages.express, features: ["تكييف", "شاحن", "مساحة تخزين إضافية"] },
+            { id: 132, fromBranch: "القاهرة", toDestination: "الأقصر", time: "02:00 ظهراً", busType: "إكسبريس كلاس", driver: "كابتن/ هاني سمير", price: 670, duration: "9 ساعات", image:"photo/999273.jpg" , features: ["تكييف", "مقاعد مريحة", "شاشة عامة"] },
+            { id: 133, fromBranch: "القاهرة", toDestination: "الأقصر", time: "05:00 مساءً", busType: "VIP رويال", driver: "كابتن/ طارق العوضي", price: 690, duration: "9 ساعات", image: "photo/OIP.webp", features: ["مقاعد واسعة", "واي فاي", "وجبة خفيفة"] },
+            { id: 134, fromBranch: "القاهرة", toDestination: "الأقصر", time: "06:00 مساءً", busType: "إكسبريس كلاس", driver: "كابتن/ رامي الشريف", price: 680, duration: "9 ساعات", image: "photo/OIP (1).webp", features: ["تكييف", "واي فاي", "مقاعد متطورة"] },
+            { id: 135, fromBranch: "القاهرة", toDestination: "الأقصر", time: "11:30 مساءً", busType: "سليبر نوم VIP", driver: "كابتن/ مجدي علام", price: 720, duration: "9 ساعات", image: "photo/تاجير-اتوبيسات-سياحية-1080x540.webp", features: ["سرير خاص", "وجبة عشاء", "ستائر خصوصية"] },
+
+           
+            { id: 136, fromBranch: "القاهرة", toDestination: "أسوان", time: "06:00 صباحاً", busType: "سليبر نوم VIP", driver: "كابتن/ ضياء حسين", price: 740, duration: "11 ساعة", image: "photo/تاجير-اتوبيسات-سياحية-1080x540.webp", features: ["كبينة سرير خاصة", "وجبة إفطار وغداء", "تلفزيون خاص", "مقبس كهرباء"] },
+            { id: 137, fromBranch: "القاهرة", toDestination: "أسوان", time: "08:30 صباحاً", busType: "إكسبريس كلاس", driver: "كابتن/ شريف عبد المنعم", price: 720, duration: "11 ساعة", image: "photo/19_2023-638385146731532235-153.jpg", features: ["تكييف", "مقاعد رحبة", "شواحن"] },
+            { id: 138, fromBranch: "القاهرة", toDestination: "أسوان", time: "10:00 صباحاً", busType: "سليبر نوم VIP", driver: "كابتن/ مجدي علام", price: 760, duration: "11 ساعة", image: "photo/OIP (1).webp", features: ["سرير كامل", "وجبة عشاء ساخنة", "شاشة LCD"] },
+            { id: 139, fromBranch: "القاهرة", toDestination: "أسوان", time: "02:00 ظهراً", busType: "سليبر نوم VIP", driver: "كابتن/ جمال النجار", price: 770, duration: "11 ساعة", image: "photo/999273.jpg", features: ["سرير خاص", "وجبتين", "خدمة غرف"] },
+            { id: 140, fromBranch: "القاهرة", toDestination: "أسوان", time: "04:30 عصراً", busType: "VIP رويال", driver: "كابتن/ فتحي خليل", price: 750, duration: "11 ساعة", image: "photo/OIP.webp", features: ["شاشة خاصة", "مقاعد جلدية", "تكييف"] },
+            { id: 141, fromBranch: "القاهرة", toDestination: "أسوان", time: "06:00 مساءً", busType: "سليبر نوم VIP", driver: "كابتن/ كمال الملاخ", price: 750, duration: "11 ساعة", image: busImages.sleeper, features: ["سرير نوم", "وجبة ساخنة", "مكيف حراري"] },
+            { id: 142, fromBranch: "القاهرة", toDestination: "أسوان", time: "11:30 مساءً", busType: "سليبر نوم VIP", driver: "كابتن/ رضا مرسي", price: 780, duration: "11 ساعة", image: busImages.sleeper, features: ["سرير خاص", "إفطار مجاني", "مشروبات مفتوحة"] }
+        ];
+
+        let currentDisplayedTrips = [];
+        let isRoundTrip = false;
+
+        const tripsGrid = document.getElementById('tripsGrid');
+        const noResults = document.getElementById('noResults');
+        const resultsCount = document.getElementById('resultsCount');
+        const searchForm = document.getElementById('searchForm');
+        const sortDefaultBtn = document.getElementById('sortDefaultBtn');
+        const sortPriceBtn = document.getElementById('sortPriceBtn');
+
+        function toggleReturnType() {
+            const selectedType = document.querySelector('input[name="tripType"]:checked').value;
+            const returnContainer = document.getElementById('returnTimeContainer');
+            
+            if (selectedType === 'roundTrip') {
+                isRoundTrip = true;
+                returnContainer.classList.remove('opacity-50', 'pointer-events-none');
+            } else {
+                isRoundTrip = false;
+                returnContainer.classList.add('opacity-50', 'pointer-events-none');
+            }
+            filterData();
+        }
+
+        function filterData() {
+            const to = document.getElementById('toDestination').value;
+
+            currentDisplayedTrips = tripsData.filter(trip => {
+                const matchTo = (to === 'all') || (trip.toDestination === to);
+                return matchTo;
+            });
+
+            renderTrips(currentDisplayedTrips);
+        }
+
+        function renderTrips(trips) {
+            tripsGrid.innerHTML = '';
+            
+            if (trips.length === 0) {
+                tripsGrid.classList.add('hidden');
+                noResults.classList.remove('hidden');
+                resultsCount.textContent = 'لم يتم العثور على رحلات.';
+                return;
+            }
+
+            tripsGrid.classList.remove('hidden');
+            noResults.classList.add('hidden');
+            resultsCount.textContent = `تم العثور على (${trips.length}) رحلة متاحة.`;
+
+            trips.forEach(trip => {
+                const discountPrice = Math.round(trip.price * 0.85);
+                const finalPrice = isRoundTrip ? (discountPrice * 2) : trip.price;
+
+                const tripCard = document.createElement('div');
+                tripCard.className = 'bg-white rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 border border-slate-100 flex flex-col justify-between group';
+                
+                const startPoint = isRoundTrip ? ` القاهرة <br><span class="text-xs text-brand-600 font-bold">↺  من ${trip.toDestination}</span>` : ` القاهرة`;
+                const endPoint = isRoundTrip ? `${trip.toDestination} <br><span class="text-xs text-brand-600 font-bold">إلى القاهرة</span>` : trip.toDestination;
+
+                tripCard.innerHTML = `
+                    <div>
+                        <div class="relative h-48 overflow-hidden bg-slate-200">
+                            <img src="${trip.image}" alt="${trip.busType}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute top-3 right-3 bg-slate-900/80 backdrop-blur-md text-white text-xs px-3 py-1.5 rounded-full font-bold">
+                                ${trip.busType}
+                            </div>
+                            ${isRoundTrip ? `<div class="absolute top-3 left-3 bg-amber-400 text-slate-900 text-[10px] px-2.5 py-1 rounded-full font-black">ذهاب وعودة - خصم 15%</div>` : ''}
+                        </div>
+
+                        <div class="p-6">
+                            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                                <div>
+                                    <p class="text-xs text-slate-400 font-bold">الانطلاق</p>
+                                    <h4 class="text-sm font-bold text-slate-800 leading-snug">${startPoint}</h4>
+                                </div>
+                                <div class="flex flex-col items-center px-2">
+                                    <i class="fa-solid ${isRoundTrip ? 'fa-arrow-right-arrow-left text-brand-600' : 'fa-arrow-left-long text-brand-500'} text-base"></i>
+                                    <span class="text-[10px] text-slate-400 mt-1">${trip.duration}</span>
+                                </div>
+                                <div class="text-left">
+                                    <p class="text-xs text-slate-400 font-bold">الوجهة</p>
+                                    <h4 class="text-sm font-bold text-slate-800 leading-snug">${endPoint}</h4>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 space-y-2">
+                                <div class="flex items-center justify-between text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                                    <span><i class="fa-regular fa-clock ml-1 text-brand-600"></i> المغادرة:</span>
+                                    <span class="font-bold text-slate-900">${trip.time}</span>
+                                </div>
+
+                                <div class="flex items-center justify-between text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                                    <span><i class="fa-solid fa-user-gear ml-1 text-brand-600"></i> القائد:</span>
+                                    <span class="font-bold text-slate-800">${trip.driver}</span>
+                                </div>
+
+                                <div class="flex flex-wrap gap-1.5 pt-2">
+                                    ${trip.features.map(f => `<span class="bg-brand-50 text-brand-700 text-[10px] font-bold px-2.5 py-1 rounded-lg border border-brand-100"><i class="fa-solid fa-check text-[8px] ml-1"></i>${f}</span>`).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="px-6 pb-6 pt-2 bg-white flex items-center justify-between border-t border-slate-50">
+                        <div>
+                            <span class="text-xs text-slate-400 block font-bold">${isRoundTrip ? 'إجمالي التذكرتين بالخصم' : 'سعر تذكرة الذهاب'}</span>
+                            <span class="text-2xl font-black text-brand-600">${finalPrice} <span class="text-xs font-normal">ج.م</span></span>
+                            ${isRoundTrip ? `<span class="text-[10px] text-slate-400 line-through block">${trip.price * 2} ج.م</span>` : ''}
+                        </div>
+                        <button onclick="bookTrip('${trip.fromBranch}', '${trip.toDestination}', '${trip.time}', ${finalPrice}, '${trip.busType}', '${trip.driver}', ${JSON.stringify(trip.features).replace(/"/g, '&quot;')})" class="bg-slate-900 hover:bg-brand-600 text-white font-bold text-xs px-5 py-3 rounded-xl transition-colors shadow-sm">
+                            احجز الآن
+                        </button>
+                    </div>
+                `;
+                tripsGrid.appendChild(tripCard);
+            });
+        }
+
+        searchForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            filterData();
+        });
+
+        function sortTrips(type) {
+            if (type === 'price') {
+                currentDisplayedTrips.sort((a, b) => a.price - b.price);
+                sortPriceBtn.className = "bg-white px-4 py-2 rounded-lg shadow-sm text-slate-800 font-bold transition-all";
+                sortDefaultBtn.className = "text-slate-600 hover:text-slate-900 px-4 py-2 rounded-lg transition-all";
+            } else {
+                currentDisplayedTrips.sort((a, b) => a.id - b.id);
+                sortDefaultBtn.className = "bg-white px-4 py-2 rounded-lg shadow-sm text-slate-800 font-bold transition-all";
+                sortPriceBtn.className = "text-slate-600 hover:text-slate-900 px-4 py-2 rounded-lg transition-all";
+            }
+            renderTrips(currentDisplayedTrips);
+        }
+
+        function resetFilters() {
+            document.getElementById('toDestination').value = "all";
+            document.querySelector('input[value="oneWay"]').checked = true;
+            toggleReturnType();
+        }
+
+        function bookTrip(fromBranch, toDestination, time, price, busType, driver, features) {
+            const modal = document.getElementById('bookingModal');
+            const details = document.getElementById('modalTripDetails');
+
+            let htmlContent = `
+                <p><strong>نوع التذكرة:</strong> ${isRoundTrip ? 'ذهاب وعودة (خصم 15% مفعل)' : 'ذهاب فقط'}</p>
+                <p><strong>خط السير:</strong> من القاهرة إلى ${toDestination}</p>
+            `;
+
+            if (isRoundTrip) {
+                htmlContent += `<p class="text-brand-700 font-bold"><strong>رحلة العودة:</strong> من ${toDestination} إلى القاهرة</p>`;
+            }
+
+            htmlContent += `
+                <p><strong>الموعد:</strong> ${time}</p>
+                <p><strong>الحافلة:</strong> ${busType}</p>
+                <p><strong>القائد:</strong> ${driver}</p>
+                <p><strong>المميزات المشمولة:</strong> ${features.join(' • ')}</p>
+                <p class="pt-2 border-t text-sm font-bold text-brand-600"><strong>إجمالي الحجز:</strong> ${price} ج.م</p>
+                <p class="text-[10px] text-slate-400 text-center mt-2">مع تحيات إدارة رحلتك ونتمنى لكم رحلة سعيدة ❤️</p>
+            `;
+
+            details.innerHTML = htmlContent;
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('bookingModal').classList.add('hidden');
+        }
+
+        // Initial Load
+        filterData();
+    </script>
+</body>
+</html>
